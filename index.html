@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BackendPro - SPA</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at top right, rgba(58, 45, 194, 0.15), transparent),
+                        radial-gradient(circle at bottom left, rgba(190, 198, 224, 0.05), transparent);
+        }
+        .text-glow {
+            text-shadow: 0 0 20px rgba(190, 198, 224, 0.3);
+        }
+        .code-gradient {
+            background: linear-gradient(135deg, #010409 0%, #0d1117 100%);
+        }
+        .active-view {
+            display: block !important;
+        }
+        .hidden-view {
+            display: none !important;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #353436; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #45464d; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#1f1f21",
+                        "error": "#ffb4ab",
+                        "on-surface": "#e4e2e4",
+                        "inverse-on-surface": "#303032",
+                        "outline-variant": "#45464d",
+                        "on-primary-fixed": "#131b2e",
+                        "surface-tint": "#bec6e0",
+                        "on-tertiary": "#3e2d11",
+                        "inverse-surface": "#e4e2e4",
+                        "secondary": "#c3c0ff",
+                        "tertiary-fixed-dim": "#dec29a",
+                        "surface-dim": "#131315",
+                        "tertiary-fixed": "#fcdeb5",
+                        "outline": "#909097",
+                        "surface-container-highest": "#353436",
+                        "on-error": "#690005",
+                        "surface-container-high": "#2a2a2b",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-secondary-fixed": "#100069",
+                        "inverse-primary": "#565e74",
+                        "surface-container-lowest": "#0e0e10",
+                        "surface-variant": "#353436",
+                        "surface-container-low": "#1b1b1d",
+                        "surface-bright": "#39393b",
+                        "secondary-fixed-dim": "#c3c0ff",
+                        "primary-fixed-dim": "#bec6e0",
+                        "primary": "#bec6e0",
+                        "background": "#131315",
+                        "primary-container": "#0f172a",
+                        "on-primary-container": "#798098",
+                        "secondary-container": "#3a2dc2",
+                        "on-secondary-container": "#b4b0ff",
+                        "tertiary-container": "#231500",
+                        "on-tertiary-container": "#957d5a"
+                    },
+                    "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                    "spacing": { "margin-mobile": "16px", "container-max": "1280px", "margin-desktop": "48px", "gutter": "24px", "base": "8px" },
+                    "fontFamily": { "headline-md": ["Inter"], "label-sm": ["JetBrains Mono"], "body-md": ["Inter"], "code-block": ["JetBrains Mono"] },
+                    "fontSize": { "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}], "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}], "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary/30">
+<!-- Navigation Header -->
+<header class="fixed top-0 w-full z-[100] flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface/80 backdrop-blur-md border-b border-white/10 shadow-md">
+<div class="flex items-center gap-8">
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight cursor-pointer" onclick="switchView('home')">BackendPro</h1>
+<nav class="hidden md:flex items-center gap-6">
+<button class="nav-link text-primary font-bold border-b-2 border-primary pb-1" data-target="home" onclick="switchView('home')">Home</button>
+<button class="nav-link text-on-surface-variant hover:text-primary transition-colors" data-target="roadmap" onclick="switchView('roadmap')">Study Track</button>
+<button class="nav-link text-on-surface-variant hover:text-primary transition-colors" data-target="learn" onclick="switchView('learn')">Aprender</button>
+<button class="nav-link text-on-surface-variant hover:text-primary transition-colors" data-target="concepts" onclick="switchView('concepts')">Glossário</button>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex items-center gap-2">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">language</span></button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">dark_mode</span></button>
+</div>
+<button class="px-6 py-2 rounded-lg bg-primary-container text-primary font-bold hover:brightness-110 transition-all border border-primary/20">Sign In</button>
+<button class="md:hidden p-2 text-on-surface" id="mobileMenuBtn"><span class="material-symbols-outlined">menu</span></button>
+</div>
+</header>
+<!-- Mobile Menu Overlay -->
+<div class="fixed inset-0 bg-background/95 z-[90] hidden flex flex-col items-center justify-center gap-8 md:hidden" id="mobileMenu">
+<button class="text-2xl font-bold" onclick="switchView('home')">Home</button>
+<button class="text-2xl font-bold" onclick="switchView('roadmap')">Study Track</button>
+<button class="text-2xl font-bold" onclick="switchView('learn')">Aprender</button>
+<button class="text-2xl font-bold" onclick="switchView('concepts')">Glossário</button>
+<button class="mt-8 p-4 rounded-full bg-surface-container" id="closeMobileMenu"><span class="material-symbols-outlined">close</span></button>
+</div>
+<!-- MAIN VIEWS -->
+<main class="pt-16 min-h-screen">
+<!-- VIEW: HOME -->
+<section class="view-container active-view" id="view-home">
+<section class="relative min-h-[85vh] flex items-center overflow-hidden hero-gradient">
+<div class="absolute inset-0 z-0">
+<img alt="Backend Architecture" class="w-full h-full object-cover opacity-30 mix-blend-luminosity" src="https://lh3.googleusercontent.com/aida/ADBb0ujCNKhKpcd2s_cpY4l7tml3dfNPVhyjPfbH6pGG6Prl7alAgefGvokqYIFUIJoULad994jQbat-klqpl3ain2elkD2mnuNVkna8igwDjNX6b1TA3Ya3p0xblero00Mx86XHoWI1pMZCsfw3LS5oLf9AKnLp5KH2vp-vwDxxrxB63PisrQN0E8b2WmMIuFd3J6I5nVhMFr17Z-MOKzOsuamcKDEuz1GwtiITuduTytS_mwA0vqOW00o0r-4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+</div>
+<div class="container mx-auto px-margin-mobile md:px-margin-desktop relative z-10 grid lg:grid-cols-2 gap-12 items-center">
+<div class="max-w-2xl">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container/30 border border-secondary/20 text-secondary mb-6">
+<span class="material-symbols-outlined text-[18px]">school</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Educação Técnica de Elite</span>
+</div>
+<h2 class="font-display-lg text-4xl md:text-display-lg mb-6 text-on-surface text-glow">Aprenda Back-end de Forma Clara e Profissional</h2>
+<p class="text-on-surface-variant text-xl mb-10 leading-relaxed">Domine a construção de sistemas robustos. Da arquitetura de APIs ao deploy em nuvem.</p>
+<div class="flex flex-wrap gap-4">
+<button class="px-8 py-4 bg-primary text-on-primary font-bold rounded-xl shadow-lg shadow-primary/20 hover:scale-105 transition-all flex items-center gap-2" onclick="switchView('roadmap')">
+                                Começar Agora <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<button class="px-8 py-4 glass-panel text-on-surface font-bold rounded-xl hover:bg-white/10 transition-all" onclick="switchView('concepts')">Explorar Conteúdo</button>
+</div>
+</div>
+<div class="hidden lg:block relative">
+<div class="aspect-square glass-panel rounded-3xl p-8 relative overflow-hidden group">
+<div class="relative z-10 h-full flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="bg-background/80 p-4 rounded-2xl border border-white/5">
+<span class="material-symbols-outlined text-primary text-[40px]">terminal</span>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-secondary">STATUS</p>
+<p class="font-headline-md text-on-surface">System Live</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest/80 p-4 rounded-xl font-code-block text-code-block border border-white/5 text-primary-fixed-dim">
+<span class="text-secondary">const</span> server = <span class="text-tertiary">app.listen</span>(3000, () =&gt; {<br/>
+                                      console.<span class="text-tertiary">log</span>(<span class="text-on-secondary-container">'BackendPro Engine Running'</span>);<br/>
+                                    });
+                                </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-12 border-y border-white/5 bg-surface-container-lowest">
+<div class="container mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-2 md:grid-cols-4 gap-gutter text-center">
+<div><h3 class="font-display-lg text-primary text-glow">50+</h3><p class="text-on-surface-variant font-label-sm uppercase tracking-widest mt-2">Tópicos</p></div>
+<div><h3 class="font-display-lg text-secondary text-glow">200+</h3><p class="text-on-surface-variant font-label-sm uppercase tracking-widest mt-2">Prática</p></div>
+<div><h3 class="font-display-lg text-tertiary text-glow">6</h3><p class="text-on-surface-variant font-label-sm uppercase tracking-widest mt-2">Stacks</p></div>
+<div><h3 class="font-display-lg text-primary text-glow">24/7</h3><p class="text-on-surface-variant font-label-sm uppercase tracking-widest mt-2">Suporte</p></div>
+</div>
+</section>
+</section>
+<!-- VIEW: STUDY TRACK (ROADMAP) -->
+<section class="view-container hidden-view px-margin-mobile md:px-margin-desktop py-12 max-w-container-max mx-auto" id="view-roadmap">
+<h1 class="font-display-lg text-display-lg text-primary mb-12">Trilha de Estudos</h1>
+<div class="space-y-12">
+<!-- Level 1 -->
+<div>
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-3">
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-label-sm">NÍVEL 01</span>
+<h2 class="text-headline-md font-headline-md">Fundamentos</h2>
+</div>
+<div class="w-48 h-2 bg-surface-container rounded-full overflow-hidden border border-white/5">
+<div class="h-full bg-primary w-[85%]"></div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="glass-panel p-6 rounded-xl cursor-pointer hover:border-primary/50 transition-all" onclick="switchView('learn')">
+<span class="material-symbols-outlined text-primary text-3xl mb-4">http</span>
+<h3 class="font-bold mb-2">Protocolo HTTP</h3>
+<p class="text-sm text-on-surface-variant">Ciclo Request-Response e Headers.</p>
+</div>
+<div class="glass-panel p-6 rounded-xl cursor-pointer border-primary/40 bg-primary/5" onclick="switchView('learn')">
+<span class="material-symbols-outlined text-primary text-3xl mb-4">javascript</span>
+<h3 class="font-bold mb-2">Node.js Runtime</h3>
+<p class="text-sm text-on-surface-variant">Event Loop e Callbacks.</p>
+</div>
+<div class="glass-panel p-6 rounded-xl opacity-60">
+<span class="material-symbols-outlined text-outline text-3xl mb-4">api</span>
+<h3 class="font-bold mb-2">APIs REST</h3>
+<p class="text-sm text-on-surface-variant">Design de recursos e JSON.</p>
+</div>
+</div>
+</div>
+<!-- Level 2 Locked -->
+<div class="opacity-40">
+<div class="flex items-center gap-3 mb-6">
+<span class="bg-surface-variant px-3 py-1 rounded-full text-label-sm">NÍVEL 02</span>
+<h2 class="text-headline-md font-headline-md">Persistência &amp; Segurança</h2>
+<span class="material-symbols-outlined">lock</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<div class="glass-panel p-6 rounded-xl border-dashed border-white/20 h-32"></div>
+<div class="glass-panel p-6 rounded-xl border-dashed border-white/20 h-32"></div>
+<div class="glass-panel p-6 rounded-xl border-dashed border-white/20 h-32"></div>
+<div class="glass-panel p-6 rounded-xl border-dashed border-white/20 h-32"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- VIEW: APRENDER (LEARNING CONTENT) -->
+<section class="view-container hidden-view flex" id="view-learn">
+<!-- Sidebar -->
+<aside class="hidden lg:flex flex-col w-64 bg-surface-container-low border-r border-white/5 py-8 h-[calc(100vh-64px)] sticky top-16">
+<nav class="space-y-1 px-2" id="topicNav">
+<button class="topic-btn active flex items-center gap-3 w-full py-2.5 px-4 bg-primary-container text-on-primary-container rounded-lg" data-topic="fundamentals">
+<span class="material-symbols-outlined">school</span> Fundamentos
+                    </button>
+<button class="topic-btn flex items-center gap-3 w-full py-2.5 px-4 text-on-surface-variant hover:bg-surface-variant/30 rounded-lg" data-topic="apis">
+<span class="material-symbols-outlined">api</span> APIs
+                    </button>
+<button class="topic-btn flex items-center gap-3 w-full py-2.5 px-4 text-on-surface-variant hover:bg-surface-variant/30 rounded-lg" data-topic="databases">
+<span class="material-symbols-outlined">database</span> Databases
+                    </button>
+</nav>
+<div class="mt-auto px-4 pb-4">
+<div class="p-4 rounded-xl glass-panel border border-primary/20 bg-primary/5 text-center">
+<p class="text-label-sm font-bold text-primary">Upgrade Pro</p>
+<button class="w-full mt-3 py-2 bg-primary text-on-primary-fixed font-bold text-xs rounded-lg">Ver Planos</button>
+</div>
+</div>
+</aside>
+<!-- Content Area -->
+<main class="flex-1 px-margin-mobile md:px-margin-desktop py-12 max-w-5xl mx-auto overflow-y-auto">
+<header class="mb-12">
+<div class="flex items-center gap-4 mb-6">
+<div class="flex gap-1 p-1 bg-surface-container rounded-lg border border-outline-variant/30" id="langSelector">
+<button class="lang-btn px-3 py-1 text-xs font-bold rounded bg-primary-container text-primary" data-lang="node">Node.js</button>
+<button class="lang-btn px-3 py-1 text-xs font-bold rounded text-on-surface-variant" data-lang="python">Python</button>
+<button class="lang-btn px-3 py-1 text-xs font-bold rounded text-on-surface-variant" data-lang="php">PHP</button>
+</div>
+</div>
+<h1 class="font-display-lg text-3xl md:text-5xl text-on-surface mb-6" id="learnTitle">Arquitetura Orientada a Eventos</h1>
+<p class="text-body-md text-on-surface-variant leading-relaxed" id="learnDesc">Entenda como o Node.js lida com operações assíncronas.</p>
+</header>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+<div class="md:col-span-8 space-y-8">
+<div class="rounded-xl overflow-hidden border border-white/10 code-gradient">
+<div class="px-4 py-2 bg-white/5 border-b border-white/5 flex justify-between">
+<span class="text-xs text-on-surface-variant" id="fileName">example.js</span>
+<button class="text-xs text-primary">Copiar</button>
+</div>
+<pre class="p-6 overflow-x-auto"><code class="font-code-block text-sm text-primary-fixed-dim" id="codeExample">const fs = require('fs');
+fs.readFile('data.json', (err, data) =&gt; {
+  console.log('Arquivo lido!');
+});</code></pre>
+</div>
+</div>
+<aside class="md:col-span-4 space-y-6">
+<div class="p-6 rounded-xl glass-panel border-l-4 border-l-primary">
+<h3 class="font-bold mb-3">Dica Pro</h3>
+<p class="text-sm text-on-surface-variant">Evite funções síncronas em produção para não travar a execução.</p>
+</div>
+</aside>
+</div>
+</main>
+</section>
+<!-- VIEW: CONCEITOS / GLOSSARIO -->
+<section class="view-container hidden-view px-margin-mobile md:px-margin-desktop py-12 max-w-container-max mx-auto" id="view-concepts">
+<header class="mb-12 text-center">
+<h1 class="font-display-lg text-4xl md:text-5xl mb-6">Glossário <span class="text-primary">Técnico</span></h1>
+<div class="relative max-w-xl mx-auto">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container border border-outline-variant rounded-full pl-12 pr-6 py-3 focus:ring-2 focus:ring-primary outline-none" id="glossarySearch" placeholder="Buscar termos (API, CRUD, REST...)" type="text"/>
+</div>
+</header>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<aside class="lg:col-span-3 space-y-6">
+<div class="glass-panel p-6 rounded-xl">
+<h3 class="font-bold mb-4">Filtrar por Nível</h3>
+<div class="space-y-3">
+<label class="flex items-center gap-3"><input class="rounded bg-transparent border-outline text-primary" type="checkbox"/> Fundamental</label>
+<label class="flex items-center gap-3"><input class="rounded bg-transparent border-outline text-primary" type="checkbox"/> Avançado</label>
+</div>
+</div>
+</aside>
+<div class="lg:col-span-9 space-y-4" id="glossaryList">
+<!-- Item 1 -->
+<div class="glossary-item bg-surface-container-low border border-white/5 rounded-lg overflow-hidden transition-all hover:bg-surface-container-high">
+<button class="accordion-trigger w-full p-6 text-left flex justify-between items-center">
+<div class="flex items-center gap-4">
+<span class="bg-primary-container text-primary px-3 py-1 rounded text-xs font-bold">API</span>
+<span class="font-bold">Application Programming Interface</span>
+</div>
+<span class="material-symbols-outlined transform transition-transform">expand_more</span>
+</button>
+<div class="accordion-content hidden p-6 border-t border-white/5 text-on-surface-variant">
+                            Conjunto de regras que permitem que softwares diferentes se comuniquem.
+                        </div>
+</div>
+<!-- Item 2 -->
+<div class="glossary-item bg-surface-container-low border border-white/5 rounded-lg overflow-hidden transition-all hover:bg-surface-container-high">
+<button class="accordion-trigger w-full p-6 text-left flex justify-between items-center">
+<div class="flex items-center gap-4">
+<span class="bg-primary-container text-primary px-3 py-1 rounded text-xs font-bold">ORM</span>
+<span class="font-bold">Object-Relational Mapping</span>
+</div>
+<span class="material-symbols-outlined transform transition-transform">expand_more</span>
+</button>
+<div class="accordion-content hidden p-6 border-t border-white/5 text-on-surface-variant">
+                            Técnica para converter dados entre sistemas de tipos incompatíveis usando POO.
+                        </div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full py-12 px-margin-mobile md:px-margin-desktop bg-surface-container-lowest border-t border-white/10 mt-12">
+<div class="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-4 gap-gutter">
+<div class="col-span-1 md:col-span-1">
+<h3 class="text-primary font-bold text-xl mb-4">BackendPro</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">Formação técnica de elite para engenheiros de software modernos.</p>
+</div>
+<div>
+<h4 class="font-bold mb-4">Plataforma</h4>
+<ul class="space-y-2 text-sm text-on-surface-variant">
+<li><button onclick="switchView('home')">Home</button></li>
+<li><button onclick="switchView('roadmap')">Trilha</button></li>
+<li><button onclick="switchView('concepts')">Glossário</button></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-4">Comunidade</h4>
+<ul class="space-y-2 text-sm text-on-surface-variant">
+<li><a href="#">Github</a></li>
+<li><a href="#">Discord</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-4">Legal</h4>
+<ul class="space-y-2 text-sm text-on-surface-variant">
+<li><a href="#">Privacidade</a></li>
+<li><a href="#">Termos</a></li>
+</ul>
+</div>
+</div>
+<div class="text-center mt-12 pt-8 border-t border-white/5 text-xs text-on-surface-variant">
+            © 2024 BackendPro Education. Precision in Engineering.
+        </div>
+</footer>
+<script>
+        // --- SPA View Management ---
+        function switchView(viewId) {
+            // Hide all views
+            document.querySelectorAll('.view-container').forEach(el => {
+                el.classList.add('hidden-view');
+                el.classList.remove('active-view');
+            });
+            
+            // Show targeted view
+            const target = document.getElementById('view-' + viewId);
+            if (target) {
+                target.classList.remove('hidden-view');
+                target.classList.add('active-view');
+            }
+
+            // Update nav links UI
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.dataset.target === viewId) {
+                    link.classList.add('text-primary', 'font-bold', 'border-b-2', 'border-primary');
+                    link.classList.remove('text-on-surface-variant');
+                } else {
+                    link.classList.remove('text-primary', 'font-bold', 'border-b-2', 'border-primary');
+                    link.classList.add('text-on-surface-variant');
+                }
+            });
+
+            // Close mobile menu if open
+            document.getElementById('mobileMenu').classList.add('hidden');
+            window.scrollTo(0,0);
+        }
+
+        // --- Mobile Menu Toggle ---
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('mobileMenu').classList.remove('hidden');
+        });
+        document.getElementById('closeMobileMenu').addEventListener('click', () => {
+            document.getElementById('mobileMenu').classList.add('hidden');
+        });
+
+        // --- Learn Section Functionality ---
+        const contentData = {
+            'fundamentals': {
+                'title': 'Arquitetura Orientada a Eventos',
+                'desc': 'Entenda como os ambientes modernos lidam com operações assíncronas.',
+                'node': {
+                    'file': 'example.js',
+                    'code': 'const fs = require(\'fs\');\nfs.readFile(\'data.json\', (err, data) => {\n  console.log(\'Arquivo lido via Node!\');\n});'
+                },
+                'python': {
+                    'file': 'main.py',
+                    'code': 'import asyncio\n\nasync def main():\n    print(\'Lendo arquivo via Python Async...\')\n    await asyncio.sleep(1)\n\nasyncio.run(main())'
+                },
+                'php': {
+                    'file': 'index.php',
+                    'code': '<?php\n// PHP assíncrono com Fiber\n$fiber = new Fiber(function (): void {\n    echo "Lendo dados no Fiber PHP...\\n";\n});\n$fiber->start();'
+                }
+            },
+            'apis': {
+                'title': 'Desenvolvimento de APIs RESTful',
+                'desc': 'Domine os padrões de design de recursos e verbos HTTP.',
+                'node': {
+                    'file': 'server.js',
+                    'code': 'const express = require(\'express\');\nconst app = express();\n\napp.get(\'/users\', (req, res) => {\n  res.json([{id: 1, name: \'Dev\'}]);\n});'
+                },
+                'python': {
+                    'file': 'app.py',
+                    'code': 'from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get("/users")\ndef read_users():\n    return [{"id": 1, "name": "Dev"}]'
+                },
+                'php': {
+                    'file': 'api.php',
+                    'code': '<?php\nheader("Content-Type: application/json");\necho json_encode([["id" => 1, "name" => "Dev"]]);'
+                }
+            }
+        };
+
+        let currentTopic = 'fundamentals';
+        let currentLang = 'node';
+
+        function updateLearnView() {
+            const topic = contentData[currentTopic];
+            const langData = topic[currentLang];
+            
+            document.getElementById('learnTitle').innerText = topic.title;
+            document.getElementById('learnDesc').innerText = topic.desc;
+            document.getElementById('fileName').innerText = langData.file;
+            document.getElementById('codeExample').innerText = langData.code;
+        }
+
+        // Language Selector Listeners
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.lang-btn').forEach(b => {
+                    b.classList.remove('bg-primary-container', 'text-primary');
+                    b.classList.add('text-on-surface-variant');
+                });
+                btn.classList.add('bg-primary-container', 'text-primary');
+                btn.classList.remove('text-on-surface-variant');
+                currentLang = btn.dataset.lang;
+                updateLearnView();
+            });
+        });
+
+        // Topic Nav Listeners
+        document.querySelectorAll('.topic-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.topic-btn').forEach(b => {
+                    b.classList.remove('bg-primary-container', 'text-on-primary-container');
+                    b.classList.add('text-on-surface-variant');
+                });
+                btn.classList.add('bg-primary-container', 'text-on-primary-container');
+                btn.classList.remove('text-on-surface-variant');
+                currentTopic = btn.dataset.topic;
+                updateLearnView();
+            });
+        });
+
+        // --- Glossary Accordions ---
+        document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const content = trigger.nextElementSibling;
+                const icon = trigger.querySelector('.material-symbols-outlined');
+                const isHidden = content.classList.contains('hidden');
+                
+                // Toggle
+                if (isHidden) {
+                    content.classList.remove('hidden');
+                    icon.classList.add('rotate-180');
+                } else {
+                    content.classList.add('hidden');
+                    icon.classList.remove('rotate-180');
+                }
+            });
+        });
+
+        // --- Search Functionality ---
+        document.getElementById('glossarySearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('.glossary-item').forEach(item => {
+                const text = item.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Init
+        updateLearnView();
+
+    </script>
+</body></html>
